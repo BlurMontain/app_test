@@ -1,0 +1,147 @@
+<!DOCTYPE html> <!-- Define que o documento usa HTML5 -->
+<html lang="pt-BR"> <!-- Define o idioma da página como português do Brasil -->
+
+<head>
+    <meta http-equiv="refresh" content="1000"> <!-- Recarrega a página a cada 1000 segundos -->
+    <meta charset="UTF-8"> <!-- Permite acentos e caracteres especiais -->
+    <title>Exemplo Membros / Restante</title> <!-- Título da aba do navegador -->
+
+    <style>
+        /* Estilo geral do corpo da página */
+        body {
+            background: #01929c; /* Fundo preto */
+            color: #eee; /* Texto cinza claro */
+            font-family: system-ui, sans-serif; /* Fonte padrão do sistema */
+            display: flex; /* Ativa flexbox */
+            flex-direction: column; /* Elementos em coluna */
+            align-items: center; /* Centraliza horizontalmente */
+            justify-content: center; /* Centraliza verticalmente */
+            min-height: 100vh; /* Ocupa a tela inteira */
+        }
+
+        /* Estilo do cartão central */
+        .card {
+            background: #053d7d; /* Azul escuro */
+            padding: 20px; /* Espaçamento interno */
+            border-radius: 8px; /* Bordas arredondadas */
+            height: 600px;
+            width: 680px; /* Largura fixa */
+            box-shadow: 0 0 10px rgba(0, 0, 0, .6); /* Sombra */
+        }
+
+        /* Estilo comum para label, input e botão */
+        label,
+        input,
+        button {
+            display: block; /* Cada um ocupa uma linha */
+            width: 100%; /* Ocupa toda a largura do card */
+            margin-bottom: 10px; /* Espaço inferior */
+        }
+
+        /* Estilo do campo de entrada */
+        input {
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #444;
+            background: #000;
+            color: #eee;
+        }
+
+        /* Estilo do botão */
+        button {
+            padding: 10px;
+            border: none;
+            border-radius: 4px;
+            background: #3b82f6; /* Azul */
+            color: #fff;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Estilo do botão desabilitado */
+        button:disabled {
+            opacity: .6;
+            cursor: default;
+        }
+
+        /* Estilo das áreas de resultado */
+        .resultado {
+            margin-top: 10px;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card"> <!-- Container principal -->
+
+        <label for="membros">Quantidade de membros</label> <!-- Rótulo do input -->
+
+        <input id="membros" type="number" min="0" placeholder="Ex: 9">
+        <!-- Campo onde o usuário digita o número -->
+
+        <button id="btn" onclick="enviar()">Calcular restante</button>
+        <!-- Botão que dispara a função enviar() -->
+
+        <div class="resultado">
+            Restante: <span id="restante">–</span>
+            <!-- Onde o resultado será exibido -->
+        </div>
+
+        <div class="resultado" id="msg" style="color:#f97373;"></div>
+        <!-- Área para mensagens de erro -->
+    </div>
+
+    <script>
+        /* URL pública do Web App do Google Apps Script */
+        const WEBAPP_URL = 'https://script.google.com/macros/s/AKfycby9OQ1OKXJBF8fqoVl-9TvMVNXI0lBlqZy_DWNIMMvTb56qwnpLNWwFKnGviMqtb7GS2g/exec';
+
+        /* Função chamada ao clicar no botão */
+        async function enviar() {
+
+            /* Pegando os elementos do HTML */
+            const input = document.getElementById('membros');
+            const btn = document.getElementById('btn');
+            const spanRestante = document.getElementById('restante');
+            const msg = document.getElementById('msg');
+
+            msg.textContent = ''; /* Limpa mensagens anteriores */
+
+            const membros = Number(input.value); /* Converte o valor digitado para número */
+
+            /* Validação básica */
+            if (isNaN(membros)) {
+                msg.textContent = 'Digite um valor válido.';
+                return; /* Interrompe a função */
+            }
+
+            btn.disabled = true; /* Desabilita o botão durante o envio */
+
+            try {
+                /* Envia os dados para o Apps Script */
+                const resp = await fetch(WEBAPP_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ membros }) /* Envia JSON */
+                });
+
+                const data = await resp.json(); /* Converte a resposta para objeto */
+
+                /* Se o servidor retornou erro */
+                if (data.erro) {
+                    msg.textContent = data.erro;
+                    spanRestante.textContent = '–';
+                } else {
+                    /* Se deu certo, exibe o restante */
+                    spanRestante.textContent = data.restante;
+                }
+
+            } catch (e) {
+                msg.textContent = 'Erro ao comunicar com o servidor.';
+            } finally {
+                btn.disabled = false; /* Reabilita o botão */
+            }
+        }
+    </script>
+</body>
+
+</html>
